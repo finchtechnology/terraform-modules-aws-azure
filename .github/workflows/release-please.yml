@@ -1,0 +1,21 @@
+name: release-please
+
+# Opens one release pull request per changed module from Conventional Commit messages, and tags
+# the release (for example aws-network-v0.1.0) when that pull request is merged.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@v4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json

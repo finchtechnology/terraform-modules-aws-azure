@@ -6,5 +6,10 @@
   "include-v-in-tag": true,
   "separate-pull-requests": true,
   "bump-minor-pre-major": true,
-  "packages": {}
+  "packages": {
+    "modules/aws/network": {
+      "component": "aws-network",
+      "package-name": "aws-network"
+    }
+  }
 }

@@ -15,7 +15,7 @@ modules/<cloud>/<name>/
 └── tests/
     ├── <name>.mock.tftest.hcl    # mock_provider, plan mode; runs on every PR
     └── <name>.apply.tftest.hcl   # deploys and destroys real resources; run in a live sandbox
-examples/<cloud>-<name>/          # copy-paste usage, pinned to a release tag
+examples/<cloud>-<name>/          # runnable usage; calls the module by local path so it always matches the code
 ```
 
 ## Versions
