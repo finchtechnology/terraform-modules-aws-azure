@@ -27,9 +27,9 @@ Modules (cheap resources only); the ones not marked available are planned:
 | --- | --- |
 | [`aws/network`](modules/aws/network) | VPC, subnets across AZs, optional NAT (off by default), flow logs. Available |
 | [`azure/network`](modules/azure/network) | VNet, subnets, NSGs, optional NAT gateway (off by default), in an existing resource group. Available |
-| `aws/secure-bucket` | Encrypted, versioned, private S3 bucket with required tags |
-| `azure/secure-storage` | Encrypted, private storage account with required tags |
-| `aws/budget`, `azure/budget` | Budget and alert recipients |
+| [`aws/secure-bucket`](modules/aws/secure-bucket) | Encrypted, versioned, private S3 bucket with a TLS-only policy and required tags. Available |
+| [`azure/secure-storage`](modules/azure/secure-storage) | Encrypted, versioned storage account with no public endpoint by default, Entra ID access only, and required tags. Available |
+| [`aws/budget`](modules/aws/budget), [`azure/budget`](modules/azure/budget) | Cost budget with actual and forecast email alerts. Available (plan-tested only: the sandbox has no budgets) |
 
 ## Key decisions
 
