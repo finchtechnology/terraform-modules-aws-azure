@@ -14,6 +14,22 @@
     "modules/azure/network": {
       "component": "azure-network",
       "package-name": "azure-network"
+    },
+    "modules/aws/secure-bucket": {
+      "component": "aws-secure-bucket",
+      "package-name": "aws-secure-bucket"
+    },
+    "modules/aws/budget": {
+      "component": "aws-budget",
+      "package-name": "aws-budget"
+    },
+    "modules/azure/secure-storage": {
+      "component": "azure-secure-storage",
+      "package-name": "azure-secure-storage"
+    },
+    "modules/azure/budget": {
+      "component": "azure-budget",
+      "package-name": "azure-budget"
     }
   }
 }
