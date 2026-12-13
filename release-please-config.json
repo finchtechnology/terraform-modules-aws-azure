@@ -10,6 +10,10 @@
     "modules/aws/network": {
       "component": "aws-network",
       "package-name": "aws-network"
+    },
+    "modules/azure/network": {
+      "component": "azure-network",
+      "package-name": "azure-network"
     }
   }
 }
