@@ -1,56 +1,53 @@
-# project-name
+# terraform-modules-aws-azure
 
-<!-- Template for Finch demo repos. Replace every placeholder, keep the section order, and delete these comments. -->
+A small, tested, versioned Terraform module library for AWS and Azure.
 
-One sentence on what this repo shows.
+> Work in progress: modules are being added one at a time. This README is filled in as they land.
 
 ## Problem
 
-<!-- The problem in a client's words, two to four sentences. -->
-
-> "We ..."
+> "Every environment is a little different, and changes go straight into the console with no review."
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    dev[Engineer] -->|pull request| gh[GitHub Actions]
-    gh -->|OIDC| cloud[Cloud account]
-    gh -->|plan comment| pr[Pull request]
+    mod[Module library] -->|versioned tag per module| pipe[infra-pipelines]
+    pipe -->|PR: plan comment| pr[Pull request]
+    pr -->|approval| apply[Apply]
+    apply --> aws[AWS]
+    apply --> azure[Azure]
 ```
 
 ## What it does
 
-<!-- Short bullet list of what the code does, in plain terms. -->
+Planned modules (cheap resources only):
 
--
+| Module | What it builds |
+| --- | --- |
+| `aws/network` | VPC, subnets across AZs, optional NAT (off by default), flow logs |
+| `azure/network` | VNet, subnets, NSGs, optional NAT gateway (off by default), in an existing resource group |
+| `aws/secure-bucket` | Encrypted, versioned, private S3 bucket with required tags |
+| `azure/secure-storage` | Encrypted, private storage account with required tags |
+| `aws/budget`, `azure/budget` | Budget and alert recipients |
 
 ## Key decisions
 
-<!-- Three to five decisions, each with why. -->
+1. **One tag per module.** Callers pin each module on its own (`aws-network-v1.0.0`), so a change to one module never forces an upgrade of another.
+2. **Tests that need no cloud on every PR.** Mocked `terraform test` runs on every pull request; apply-mode tests that deploy and destroy real resources run in a live sandbox.
+3. **Opinionated defaults with variables, not forks.** Costly options default to off.
 
-1. **Decision.** Why.
-2. **Decision.** Why.
-3. **Decision.** Why.
+See [docs/module-conventions.md](docs/module-conventions.md) for layout, versions and checks.
 
 ## How to run it
 
-<!-- Prerequisites, then the exact commands. Account and subscription IDs are inputs, never committed. -->
-
 ```bash
-terraform init
-terraform plan
+scripts/check-modules.sh        # fmt, validate, tflint, mocked tests, terraform-docs, Checkov
 ```
 
 ## Cost and teardown
 
-<!-- Expected cost in the sandbox and anything optional that adds cost (off by default). -->
-
-Tear everything down at the end of the session:
-
-```bash
-terraform destroy
-```
+Modules are tested in short-lived sandboxes and destroyed at the end of each session.
 
 ## Status
 

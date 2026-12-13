@@ -1,0 +1,44 @@
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  TERRAFORM_VERSION: 1.17.3
+  TFLINT_VERSION: v0.60.0
+  TERRAFORM_DOCS_VERSION: 0.20.0
+  CHECKOV_VERSION: 3.4.15
+
+jobs:
+  modules:
+    name: fmt, validate, tflint, mocked tests, docs, Checkov
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terraform_wrapper: false
+
+      - uses: terraform-linters/setup-tflint@v6
+        with:
+          tflint_version: ${{ env.TFLINT_VERSION }}
+
+      - name: Install terraform-docs and Checkov
+        run: |
+          set -euo pipefail
+          curl -sSLo tfdocs.tar.gz "https://github.com/terraform-docs/terraform-docs/releases/download/v${TERRAFORM_DOCS_VERSION}/terraform-docs-v${TERRAFORM_DOCS_VERSION}-linux-amd64.tar.gz"
+          tar -xzf tfdocs.tar.gz terraform-docs
+          sudo install terraform-docs /usr/local/bin/terraform-docs
+          pipx install "checkov==${CHECKOV_VERSION}"
+
+      - name: Check modules
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # tflint --init downloads rulesets from GitHub releases
+        run: scripts/check-modules.sh
