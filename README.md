@@ -21,11 +21,11 @@ flowchart LR
 
 ## What it does
 
-Planned modules (cheap resources only):
+Modules (cheap resources only); the ones not marked available are planned:
 
 | Module | What it builds |
 | --- | --- |
-| `aws/network` | VPC, subnets across AZs, optional NAT (off by default), flow logs |
+| [`aws/network`](modules/aws/network) | VPC, subnets across AZs, optional NAT (off by default), flow logs. Available |
 | `azure/network` | VNet, subnets, NSGs, optional NAT gateway (off by default), in an existing resource group |
 | `aws/secure-bucket` | Encrypted, versioned, private S3 bucket with required tags |
 | `azure/secure-storage` | Encrypted, private storage account with required tags |
