@@ -4,5 +4,5 @@
   "modules/aws/secure-bucket": "0.0.0",
   "modules/aws/budget": "0.1.0",
   "modules/azure/secure-storage": "0.0.0",
-  "modules/azure/budget": "0.0.0"
+  "modules/azure/budget": "0.1.0"
 }
