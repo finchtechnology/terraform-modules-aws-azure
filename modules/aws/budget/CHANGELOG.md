@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0](https://github.com/finchtechnology/terraform-modules-aws-azure/compare/aws-budget-v0.1.0...aws-budget-v1.0.0) (2026-12-14)
+
+
+### Documentation
+
+* release the AWS modules as 1.0.0 ([34157fd](https://github.com/finchtechnology/terraform-modules-aws-azure/commit/34157fd8969d9641fe23b1b85aefe8f802f8fb1b))
+
 ## 0.1.0 (2026-12-13)
 
 
