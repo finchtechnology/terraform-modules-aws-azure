@@ -52,6 +52,12 @@ terraform -chdir=modules/azure/network test -filter=tests/network.mock.tftest.hc
 
 The mocked tests need no Azure credentials and run on every pull request.
 
+The apply-mode tests deploy into a live sandbox resource group and destroy what they create. Run them locally after `az login`:
+
+```bash
+ARM_SUBSCRIPTION_ID=... TF_VAR_resource_group_name=... scripts/apply-tests.sh azure modules/azure/network
+```
+
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 

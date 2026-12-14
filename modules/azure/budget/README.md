@@ -27,6 +27,16 @@ Pin a release tag. From `azure-budget-v1.0.0` the module follows semantic versio
 - Budgets are free in Azure. The Pluralsight sandbox has no cost or budget access, so this module is tested in plan mode only (mocked `terraform test`). Apply it in a real subscription.
 - The provider is configured by the caller; this module has no provider block.
 
+## Tests
+
+```bash
+terraform -chdir=modules/azure/budget test -filter=tests/budget.mock.tftest.hcl
+```
+
+The mocked tests need no Azure credentials and run on every pull request.
+
+There are no apply-mode tests: the sandbox has no cost or budget access.
+
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 

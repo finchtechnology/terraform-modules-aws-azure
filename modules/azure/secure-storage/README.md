@@ -31,6 +31,20 @@ Pin a release tag. From `azure-secure-storage-v1.0.0` the module follows semanti
 - LRS is the default to keep cost low; `replication_type` takes ZRS, GRS, RAGRS, GZRS or RAGZRS.
 - The provider is configured by the caller; this module has no provider block.
 
+## Tests
+
+```bash
+terraform -chdir=modules/azure/secure-storage test -filter=tests/secure-storage.mock.tftest.hcl
+```
+
+The mocked tests need no Azure credentials and run on every pull request.
+
+The apply-mode tests deploy into a live sandbox resource group and destroy what they create. Run them locally after `az login`:
+
+```bash
+ARM_SUBSCRIPTION_ID=... TF_VAR_resource_group_name=... scripts/apply-tests.sh azure modules/azure/secure-storage
+```
+
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 
