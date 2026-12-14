@@ -6,7 +6,7 @@ A cost budget on an existing resource group that emails alerts when actual spend
 
 ```hcl
 module "budget" {
-  source = "git::https://github.com/finchtechnology/terraform-modules-aws-azure.git//modules/azure/budget?ref=azure-budget-v0.1.0"
+  source = "git::https://github.com/finchtechnology/terraform-modules-aws-azure.git//modules/azure/budget?ref=azure-budget-v1.0.0"
 
   name                = "demo-monthly"
   resource_group_name = "rg-demo"
@@ -16,6 +16,8 @@ module "budget" {
 ```
 
 A runnable example is in [examples/azure-budget](../../../examples/azure-budget).
+
+Pin a release tag. From `azure-budget-v1.0.0` the module follows semantic versioning: a change that breaks existing callers (a renamed or removed input or output, or a change that replaces resources) bumps the major version, and the [changelog](CHANGELOG.md) says what changed.
 
 ## Design notes
 
