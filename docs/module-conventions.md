@@ -47,3 +47,12 @@ examples/<cloud>-<name>/          # runnable usage; calls the module by local pa
 Regenerate a module README with `terraform-docs --config=.terraform-docs.yml modules/<cloud>/<name>`.
 
 `scripts/check-modules.sh` runs locally and in CI on every pull request: `terraform fmt`, `terraform validate`, tflint (with the AWS and azurerm rulesets), the mocked `terraform test` files, a terraform-docs check, and Checkov. A Checkov finding is fixed, or skipped in the code with a comment that says why.
+
+## Apply-mode tests
+
+Files named `tests/<name>.apply.tftest.hcl` deploy the module into the live sandbox, check what the cloud returned, and destroy everything at the end of the file. They never run on pull requests. Only one sandbox (AWS or Azure) can be live at a time, so they run one cloud per session:
+
+- AWS: run the `apply-tests-aws` workflow by hand on `main` (it signs in with the sandbox apply role and skips once `SANDBOX_EXPIRES` has passed), or run `scripts/apply-tests.sh aws` locally with the sandbox credentials.
+- Azure: run `scripts/apply-tests.sh azure` locally after `az login`, with `ARM_SUBSCRIPTION_ID` and `TF_VAR_resource_group_name` set. The sandbox's GitHub identity can't be granted roles, so there is no Azure workflow.
+
+Names the tests create follow the sandbox apply role's scope: S3 buckets start with `finch-`, flow-log roles contain `flow-logs`. Budget modules have no apply-mode tests, because the sandbox has no budgets.

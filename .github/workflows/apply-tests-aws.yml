@@ -1,0 +1,49 @@
+name: apply-tests-aws
+
+# Runs the AWS apply-mode tests (modules/aws/*/tests/*.apply.tftest.hcl) against the live sandbox:
+# each test file deploys real resources, checks them, and destroys them. Run it by hand from the
+# Actions tab, on main, after `sandboxctl apply bucket oidc`. It signs in with the apply role, which
+# only trusts main. Azure apply-mode tests run locally (scripts/apply-tests.sh azure), because the
+# sandbox's GitHub identity can't be granted roles.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apply-tests-aws
+  cancel-in-progress: false
+
+env:
+  TERRAFORM_VERSION: 1.17.3
+
+jobs:
+  gate:
+    uses: ./.github/workflows/sandbox-gate.yml
+
+  aws:
+    needs: gate
+    if: needs.gate.outputs.live == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terraform_wrapper: false
+
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+          mask-aws-account-id: true
+
+      - name: Apply-mode tests
+        run: scripts/apply-tests.sh aws
