@@ -1,14 +1,17 @@
-# Helper for the apply-mode test: a bucket name that is unique to the sandbox account.
+# Helper for the apply-mode test: a bucket name with a random suffix, so it is globally unique.
+# Account IDs never go in resource names.
 terraform {
   required_providers {
-    aws = {
-      source = "hashicorp/aws"
+    random = {
+      source = "hashicorp/random"
     }
   }
 }
 
-data "aws_caller_identity" "current" {}
+resource "random_id" "suffix" {
+  byte_length = 4
+}
 
 output "bucket_name" {
-  value = "finch-apply-test-${data.aws_caller_identity.current.account_id}"
+  value = "finch-apply-test-${random_id.suffix.hex}"
 }

@@ -1,6 +1,6 @@
 # Deploys aws/secure-bucket with its defaults: SSE-S3, versioning, TLS-only policy, no access logs.
-# The bucket name ends with the account ID so it is unique, and force_destroy is on because the
-# sandbox is deleted after 4 hours.
+# The bucket name ends with a random suffix so it is globally unique (account IDs never go in
+# resource names), and force_destroy is on because the sandbox is deleted after 4 hours.
 # Callers outside this repo pin a release tag instead of the local path:
 #   source = "git::https://github.com/finchtechnology/terraform-modules-aws-azure.git//modules/aws/secure-bucket?ref=aws-secure-bucket-v0.1.0"
 
@@ -11,6 +11,10 @@ terraform {
     aws = {
       source  = "hashicorp/aws"
       version = "~> 6.0"
+    }
+    random = {
+      source  = "hashicorp/random"
+      version = "~> 3.9"
     }
   }
 }
@@ -25,12 +29,14 @@ variable "region" {
   default     = "us-east-1"
 }
 
-data "aws_caller_identity" "current" {}
+resource "random_id" "suffix" {
+  byte_length = 4
+}
 
 module "bucket" {
   source = "../../modules/aws/secure-bucket"
 
-  bucket_name   = "finch-example-${data.aws_caller_identity.current.account_id}"
+  bucket_name   = "finch-example-${random_id.suffix.hex}"
   force_destroy = true
 
   tags = {
