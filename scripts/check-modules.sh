@@ -11,11 +11,15 @@ cd "$repo_root"
 if [ "$#" -gt 0 ]; then
   modules=("$@")
 else
-  mapfile -t modules < <(find modules -mindepth 2 -maxdepth 2 -type d | sort)
+  # A while-read loop instead of mapfile, so this also runs on the macOS system bash (3.2).
+  modules=()
+  while IFS= read -r dir; do
+    modules+=("$dir")
+  done < <(find modules -mindepth 2 -maxdepth 2 -type d | sort)
 fi
 
 checked=()
-for dir in "${modules[@]}"; do
+for dir in ${modules[@]+"${modules[@]}"}; do
   if compgen -G "$dir/*.tf" >/dev/null; then
     checked+=("$dir")
   fi
@@ -30,7 +34,7 @@ fi
 
 tflint --init --config="$repo_root/.tflint.hcl"
 
-for dir in "${checked[@]}"; do
+for dir in ${checked[@]+"${checked[@]}"}; do
   echo "::group::$dir"
   terraform -chdir="$dir" init -backend=false -input=false -no-color >/dev/null
   terraform -chdir="$dir" validate -no-color
