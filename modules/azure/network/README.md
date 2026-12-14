@@ -6,7 +6,7 @@ A virtual network in an existing resource group, with subnets that each get thei
 
 ```hcl
 module "network" {
-  source = "git::https://github.com/finchtechnology/terraform-modules-aws-azure.git//modules/azure/network?ref=azure-network-v0.1.0"
+  source = "git::https://github.com/finchtechnology/terraform-modules-aws-azure.git//modules/azure/network?ref=azure-network-v1.0.0"
 
   name                = "demo"
   resource_group_name = "rg-demo"
@@ -32,6 +32,8 @@ module "network" {
 ```
 
 A runnable example is in [examples/azure-network](../../../examples/azure-network).
+
+Pin a release tag. From `azure-network-v1.0.0` the module follows semantic versioning: a change that breaks existing callers (a renamed or removed input or output, or a change that replaces resources) bumps the major version, and the [changelog](CHANGELOG.md) says what changed.
 
 ## Design notes
 

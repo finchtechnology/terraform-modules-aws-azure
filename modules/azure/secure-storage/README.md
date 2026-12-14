@@ -6,7 +6,7 @@ A StorageV2 account in an existing resource group with the safe settings on from
 
 ```hcl
 module "storage" {
-  source = "git::https://github.com/finchtechnology/terraform-modules-aws-azure.git//modules/azure/secure-storage?ref=azure-secure-storage-v0.1.0"
+  source = "git::https://github.com/finchtechnology/terraform-modules-aws-azure.git//modules/azure/secure-storage?ref=azure-secure-storage-v1.0.0"
 
   storage_account_name = "finchdemoreports"
   resource_group_name  = "rg-demo"
@@ -20,6 +20,8 @@ module "storage" {
 ```
 
 A runnable example is in [examples/azure-secure-storage](../../../examples/azure-secure-storage).
+
+Pin a release tag. From `azure-secure-storage-v1.0.0` the module follows semantic versioning: a change that breaks existing callers (a renamed or removed input or output, or a change that replaces resources) bumps the major version, and the [changelog](CHANGELOG.md) says what changed.
 
 ## Design notes
 

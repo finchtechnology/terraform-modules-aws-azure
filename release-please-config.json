@@ -14,7 +14,8 @@
     },
     "modules/azure/network": {
       "component": "azure-network",
-      "package-name": "azure-network"
+      "package-name": "azure-network",
+      "release-as": "1.0.0"
     },
     "modules/aws/secure-bucket": {
       "component": "aws-secure-bucket",
@@ -28,11 +29,13 @@
     },
     "modules/azure/secure-storage": {
       "component": "azure-secure-storage",
-      "package-name": "azure-secure-storage"
+      "package-name": "azure-secure-storage",
+      "release-as": "1.0.0"
     },
     "modules/azure/budget": {
       "component": "azure-budget",
-      "package-name": "azure-budget"
+      "package-name": "azure-budget",
+      "release-as": "1.0.0"
     }
   }
 }
