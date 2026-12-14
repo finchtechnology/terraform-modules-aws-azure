@@ -28,11 +28,15 @@ fi
 if [ "$#" -gt 0 ]; then
   modules=("$@")
 else
-  mapfile -t modules < <(find "modules/$cloud" -mindepth 1 -maxdepth 1 -type d | sort)
+  # A while-read loop instead of mapfile, so this also runs on the macOS system bash (3.2).
+  modules=()
+  while IFS= read -r dir; do
+    modules+=("$dir")
+  done < <(find "modules/$cloud" -mindepth 1 -maxdepth 1 -type d | sort)
 fi
 
 ran=0
-for dir in "${modules[@]}"; do
+for dir in ${modules[@]+"${modules[@]}"}; do
   for t in "$dir"/tests/*.apply.tftest.hcl; do
     [ -e "$t" ] || continue
     echo "::group::$t"
