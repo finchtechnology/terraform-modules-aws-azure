@@ -6,7 +6,7 @@ A monthly (or quarterly, or yearly) AWS cost budget that emails alerts when actu
 
 ```hcl
 module "budget" {
-  source = "git::https://github.com/finchtechnology/terraform-modules-aws-azure.git//modules/aws/budget?ref=aws-budget-v0.1.0"
+  source = "git::https://github.com/finchtechnology/terraform-modules-aws-azure.git//modules/aws/budget?ref=aws-budget-v1.0.0"
 
   name         = "demo-monthly"
   limit_amount = 20
@@ -15,6 +15,8 @@ module "budget" {
 ```
 
 A runnable example is in [examples/aws-budget](../../../examples/aws-budget).
+
+Pin a release tag. From `aws-budget-v1.0.0` the module follows semantic versioning: a change that breaks existing callers (a renamed or removed input or output, or a change that replaces resources) bumps the major version, and the [changelog](CHANGELOG.md) says what changed.
 
 ## Design notes
 

@@ -6,7 +6,7 @@ A VPC with one public and one private subnet in each of two or three availabilit
 
 ```hcl
 module "network" {
-  source = "git::https://github.com/finchtechnology/terraform-modules-aws-azure.git//modules/aws/network?ref=aws-network-v0.1.0"
+  source = "git::https://github.com/finchtechnology/terraform-modules-aws-azure.git//modules/aws/network?ref=aws-network-v1.0.0"
 
   name       = "demo"
   cidr_block = "10.0.0.0/16"
@@ -20,6 +20,8 @@ module "network" {
 ```
 
 A runnable example is in [examples/aws-network](../../../examples/aws-network).
+
+Pin a release tag. From `aws-network-v1.0.0` the module follows semantic versioning: a change that breaks existing callers (a renamed or removed input or output, or a change that replaces resources) bumps the major version, and the [changelog](CHANGELOG.md) says what changed.
 
 ## Design notes
 

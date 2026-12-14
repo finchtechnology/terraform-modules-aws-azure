@@ -6,7 +6,7 @@ An S3 bucket with the safe settings on from the start: all four public access bl
 
 ```hcl
 module "bucket" {
-  source = "git::https://github.com/finchtechnology/terraform-modules-aws-azure.git//modules/aws/secure-bucket?ref=aws-secure-bucket-v0.1.0"
+  source = "git::https://github.com/finchtechnology/terraform-modules-aws-azure.git//modules/aws/secure-bucket?ref=aws-secure-bucket-v1.0.0"
 
   bucket_name = "finch-demo-artifacts"
 
@@ -18,6 +18,8 @@ module "bucket" {
 ```
 
 A runnable example is in [examples/aws-secure-bucket](../../../examples/aws-secure-bucket).
+
+Pin a release tag. From `aws-secure-bucket-v1.0.0` the module follows semantic versioning: a change that breaks existing callers (a renamed or removed input or output, or a change that replaces resources) bumps the major version, and the [changelog](CHANGELOG.md) says what changed.
 
 ## Design notes
 
