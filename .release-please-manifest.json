@@ -3,6 +3,6 @@
   "modules/azure/network": "1.0.0",
   "modules/aws/secure-bucket": "1.0.0",
   "modules/aws/budget": "1.0.0",
-  "modules/azure/secure-storage": "0.1.0",
+  "modules/azure/secure-storage": "1.0.0",
   "modules/azure/budget": "1.0.0"
 }
