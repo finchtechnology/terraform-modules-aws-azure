@@ -1,57 +1,85 @@
 # terraform-modules-aws-azure
 
-A small, tested, versioned Terraform module library for AWS and Azure.
-
-> Work in progress: modules are being added one at a time. This README is filled in as they land.
+A small, tested, versioned Terraform module library for AWS and Azure. Its sister repo, [infra-pipelines](https://github.com/finchtechnology/infra-pipelines), deploys these modules with plan on pull request and approved apply on merge.
 
 ## Problem
 
 > "Every environment is a little different, and changes go straight into the console with no review."
 
+Teams copy Terraform between projects, each copy drifts, and nobody knows which version of "the network" a given environment runs. A fix in one place never reaches the others.
+
 ## Architecture
 
 ```mermaid
 flowchart LR
-    mod[Module library] -->|versioned tag per module| pipe[infra-pipelines]
-    pipe -->|PR: plan comment| pr[Pull request]
-    pr -->|approval| apply[Apply]
-    apply --> aws[AWS]
-    apply --> azure[Azure]
+    pr[Pull request] --> checks[fmt, validate, tflint,<br/>Checkov, mocked tests, docs]
+    checks --> main[main]
+    main --> rp[release-please<br/>one release PR per module]
+    rp --> tags[Tags per module<br/>aws-network-v1.0.0]
+    tags --> callers[Callers pin a tag<br/>infra-pipelines live stacks]
+    callers --> aws[AWS]
+    callers --> azure[Azure]
+    sandbox[Live sandbox] -. apply-mode tests .-> main
 ```
 
 ## What it does
 
-Modules (cheap resources only); the ones not marked available are planned:
+Six modules, cheap resources only, each released on its own at `1.0.0`:
 
-| Module | What it builds |
-| --- | --- |
-| [`aws/network`](modules/aws/network) | VPC, subnets across AZs, optional NAT (off by default), flow logs. Available |
-| [`azure/network`](modules/azure/network) | VNet, subnets, NSGs, optional NAT gateway (off by default), in an existing resource group. Available |
-| [`aws/secure-bucket`](modules/aws/secure-bucket) | Encrypted, versioned, private S3 bucket with a TLS-only policy and required tags. Available |
-| [`azure/secure-storage`](modules/azure/secure-storage) | Encrypted, versioned storage account with no public endpoint by default, Entra ID access only, and required tags. Available |
-| [`aws/budget`](modules/aws/budget), [`azure/budget`](modules/azure/budget) | Cost budget with actual and forecast email alerts. Available (plan-tested only: the sandbox has no budgets) |
+| Module | What it builds | Tests |
+| --- | --- | --- |
+| [`aws/network`](modules/aws/network) | VPC, subnets across two or three zones, optional NAT gateway (off by default), flow logs to CloudWatch, a locked-down default security group | Mocked + apply |
+| [`azure/network`](modules/azure/network) | VNet in an existing resource group, subnets with their own NSGs and no default outbound access, internet SSH and RDP refused at plan time, optional NAT gateway (off by default) | Mocked + apply |
+| [`aws/secure-bucket`](modules/aws/secure-bucket) | Encrypted, versioned, private S3 bucket with a TLS-only policy and required tags | Mocked + apply |
+| [`azure/secure-storage`](modules/azure/secure-storage) | Encrypted, versioned storage account with no public endpoint by default, Entra ID access only (account keys off), and required tags | Mocked + apply |
+| [`aws/budget`](modules/aws/budget) | Cost budget (monthly by default) with actual and forecast email alerts | Mocked |
+| [`azure/budget`](modules/azure/budget) | Resource group cost budget with actual and forecast email alerts | Mocked |
+
+Each module has a runnable example in [`examples/`](examples), a terraform-docs generated README, and a changelog. Use one by pinning its tag:
+
+```hcl
+module "network" {
+  source = "git::https://github.com/finchtechnology/terraform-modules-aws-azure.git//modules/aws/network?ref=aws-network-v1.0.0"
+
+  name = "demo"
+  tags = { environment = "sandbox", managed_by = "terraform" }
+}
+```
 
 ## Key decisions
 
-1. **One tag per module.** Callers pin each module on its own (`aws-network-v1.0.0`), so a change to one module never forces an upgrade of another.
-2. **Tests that need no cloud on every PR.** Mocked `terraform test` runs on every pull request; apply-mode tests that deploy and destroy real resources run in a live sandbox.
-3. **Opinionated defaults with variables, not forks.** Costly options default to off.
+1. **One version per module.** release-please tags each module on its own (`aws-network-v1.0.0`) with its own changelog, so a change to one module never forces an upgrade of another.
+2. **Tests that need no cloud run on every pull request.** Every module ships mocked `terraform test` files (`mock_provider`, plan mode, no credentials). Apply-mode tests deploy real resources into a live sandbox, check what the cloud returned, and destroy them.
+3. **Safe and cheap by default, switchable by input.** Encryption, private access and required tags are on; NAT gateways and anything else that costs money are inputs that default to off. Rules that open SSH or RDP to the internet fail at plan time.
+4. **Modules never configure a provider or create a resource group.** The caller owns credentials, regions and the resource group, so the same module works in any account or subscription.
+5. **No account IDs in names.** Modules take globally unique names (S3 buckets, storage accounts) as inputs, and the examples and tests build them with a random suffix, so nothing in a name or tag identifies the account it runs in.
 
-See [docs/module-conventions.md](docs/module-conventions.md) for layout, versions and checks.
+Layout, versions and naming rules are in [docs/module-conventions.md](docs/module-conventions.md).
 
 ## How to run it
 
+Checks, the same set CI runs on every pull request:
+
 ```bash
-scripts/check-modules.sh        # fmt, validate, tflint, mocked tests, terraform-docs, Checkov
+scripts/check-modules.sh   # fmt, validate, tflint, mocked tests, terraform-docs, Checkov
 ```
+
+Apply-mode tests, one cloud per session in a live sandbox:
+
+```bash
+scripts/apply-tests.sh aws     # with sandbox AWS credentials, or run the apply-tests-aws workflow on main
+scripts/apply-tests.sh azure   # after az login, with ARM_SUBSCRIPTION_ID and TF_VAR_resource_group_name set
+```
+
+To try a module on its own, run `terraform init` and `terraform apply` in its folder under [`examples/`](examples).
 
 ## Cost and teardown
 
-Modules are tested in short-lived sandboxes and destroyed at the end of each session.
+The defaults cost close to nothing: no NAT gateways, LRS storage, and budgets are free. Apply-mode tests destroy what they create at the end of each test file. The examples are torn down with `terraform destroy`, and the sandboxes they were built in are deleted after four hours.
 
 ## Status
 
-Reference implementation, built in a sandbox.
+Reference implementation, built in a sandbox. All six modules are released at `1.0.0` and follow semantic versioning from here.
 
 ---
 
