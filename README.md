@@ -1,6 +1,6 @@
 # terraform-modules-aws-azure
 
-A small, tested, versioned Terraform module library for AWS and Azure. Its sister repo, [infra-pipelines](https://github.com/finchtechnology/infra-pipelines), deploys these modules with plan on pull request and approved apply on merge.
+A small, tested, versioned Terraform module library for AWS and Azure. Its sister repo, [infra-pipelines](https://github.com/finchtechnology/infra-pipelines), deploys these modules with plan on pull request and approved apply on merge. The write-up is on our site: [Modules and pipelines](https://finchtechsolutions.com/modules-and-pipelines).
 
 ## Problem
 
