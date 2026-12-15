@@ -71,6 +71,8 @@ scripts/apply-tests.sh aws     # with sandbox AWS credentials, or run the apply-
 scripts/apply-tests.sh azure   # after az login, with ARM_SUBSCRIPTION_ID and TF_VAR_resource_group_name set
 ```
 
+The `apply-tests-aws` workflow signs in over OIDC with an apply role trusted by `main` (repo variable `AWS_ROLE_ARN`) and runs only before `SANDBOX_EXPIRES`. How to set up that trust is in [infra-pipelines/docs/oidc-setup.md](https://github.com/finchtechnology/infra-pipelines/blob/main/docs/oidc-setup.md).
+
 To try a module on its own, run `terraform init` and `terraform apply` in its folder under [`examples/`](examples).
 
 ## Cost and teardown

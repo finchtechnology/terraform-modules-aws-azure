@@ -2,7 +2,8 @@ name: apply-tests-aws
 
 # Runs the AWS apply-mode tests (modules/aws/*/tests/*.apply.tftest.hcl) against the live sandbox:
 # each test file deploys real resources, checks them, and destroys them. Run it by hand from the
-# Actions tab, on main, after `sandboxctl apply bucket oidc`. It signs in with the apply role, which
+# Actions tab, on main, once the AWS prerequisites are in place (an OIDC apply role in AWS_ROLE_ARN and SANDBOX_EXPIRES; see
+# infra-pipelines docs/oidc-setup.md). It signs in with the apply role, which
 # only trusts main. Azure apply-mode tests run locally (scripts/apply-tests.sh azure), because the
 # sandbox's GitHub identity can't be granted roles.
 
